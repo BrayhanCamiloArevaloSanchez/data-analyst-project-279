@@ -1,6 +1,6 @@
 -- Agregate_last_paid_click
-with united_campaign as (
-	select 
+WITH united_campaign AS (
+	SELECT 
 		campaign_id,
 		campaign_name,
 		utm_source,
@@ -8,11 +8,11 @@ with united_campaign as (
 		utm_campaign,
 		campaign_date,
 		daily_spent
-	from google_ads
+	FROM google_ads
 	
-	union all
+	UNION ALL
 	
-	select 
+	SELECT 
 		campaign_id,
 		campaign_name,
 		utm_source,
@@ -20,19 +20,19 @@ with united_campaign as (
 		utm_campaign,
 		campaign_date,
 		daily_spent
-	from meta_ads
+	FROM meta_ads
 		
 ),
 
-add_cost as (
-	select
+add_cost AS (
+	SELECT
 		campaign_date,
         utm_source,
         utm_medium,
         utm_campaign,
         SUM (daily_spent) as total_cost
-    from united_campaign
-    group by
+    FROM united_campaign
+    GROUP BY
         campaign_date,
     	utm_source,
         utm_medium,
@@ -40,15 +40,15 @@ add_cost as (
         
 ),
 
-paid_visits as (
-	select 
+paid_visits AS (
+	SELECT 
 		visitor_id,
 		visit_date,
 		source,
 		medium,
 		campaign
-	from sessions
-	where medium in (
+	FROM sessions
+	WHERE medium IN (
 		'cpc',
 		'cpm',
 		'cpa',
@@ -101,59 +101,59 @@ attributed_leads AS (
        AND l.created_at >= lp.visit_date
 ),
 
-visitors_count as (
-	select
-		visit_date::date as visit_date,
+visitors_count AS (
+	SELECT
+		visit_date::date AS visit_date,
         source,
         medium,
         campaign,
-        COUNT (distinct visitor_id) as visitors_count
-    from last_paid_visits
-    group by 
+        COUNT (DISTINCT visitor_id) as visitors_count
+    FROM last_paid_visits
+    GROUP BY 
     	visit_date::date,
     	source,
     	medium,
     	campaign
 	),
 
-leads_succesfull as (
-	select 
+leads_succesfull AS (
+	SELECT 
 		lead_id,
         visit_date,
         source,
         medium,
         campaign,
         amount
-	from attributed_leads
-where closing_reason = 'successful_sale'
-or status_id = 142
+	FROM attributed_leads
+WHERE closing_reason = 'successful_sale'
+OR status_id = 142
 ),
 
-leads_count as (
-	select 
+leads_count AS (
+	SELECT 
         	visit_date::date AS visit_date,
         	source,
         	medium,
         	campaign,   
-        	COUNT (lead_id) as leads_count
-    from attributed_leads
-    group by 
+        	COUNT (lead_id) AS leads_count
+    FROM attributed_leads
+    GROUP BY 
     	visit_date::date,
     	source,
     	medium,
     	campaign		
 ),
 
-purchases as (
-	 select
+purchases AS (
+	 SELECT
         visit_date::date AS visit_date,
         source,
         medium,
         campaign,
-        COUNT(lead_id) as purchases_count,
-        SUM(amount) as revenue
-    from leads_succesfull
-    group by
+        COUNT(lead_id) AS purchases_count,
+        SUM(amount) AS revenue
+    FROM leads_succesfull
+    GROUP BY
         visit_date::date,
         source,
         medium,
